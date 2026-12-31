@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WO Tracker</title>
+<style>
+:root{--bg:#f3f2ec;--sf:#fff;--tx:#1d2218;--mu:#6b7260;--ln:#b9bfae;--hd:#d3dcb6;--ac:#2f5d3a;--bl:#bfe3f2;--gr:#a9e08c;--pk:#f3b3b3;--dn:#2f5d3a;--st:#f6e2a8}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1e17;--sf:#24281f;--tx:#e8ebdf;--mu:#9aa28c;--ln:#454b3a;--hd:#3a4430;--ac:#8cc79a;--bl:#1f4a5c;--gr:#3b6a24;--pk:#6a2d2d;--dn:#8cc79a;--st:#5c4a14}}
+*{box-sizing:border-box}body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:14px/1.35 "Segoe UI",system-ui,sans-serif}
+header{flex:none;z-index:5;background:var(--bg);padding:6px 10px;border-bottom:1px solid var(--ln)}
+h1{font-size:16px;margin:0 8px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.r1{margin-top:0}.sp{flex:1}#q{width:200px}.r2 select{max-width:125px}.r2{gap:5px}
+.stat{flex:1;min-width:0;display:flex;gap:10px;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.sw input{position:absolute;opacity:0}.sw i{width:28px;height:16px;border-radius:9px;background:var(--ln);position:relative;transition:.15s}.sw i:after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--sf);transition:.15s}.sw input:checked+i{background:var(--ac)}.sw input:checked+i:after{left:14px}.sw input:focus-visible+i{outline:2px solid var(--ac)}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:4px;padding:4px 8px}
+button{cursor:pointer}button:hover{border-color:var(--ac)}button.on{background:var(--ac);color:var(--sf);border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.day.today{font-weight:600}
+details.add{margin:8px 14px}details.add summary{cursor:pointer;font-weight:600}
+.addg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:8px}
+.addg label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
+.wrap{flex:1;min-height:0;overflow:auto;margin:6px 10px 8px;border:1px solid var(--ln);background:var(--sf)}
+table{border-collapse:collapse;width:100%;min-width:1250px}
+th,td{border:1px solid var(--ln);padding:3px 5px;white-space:nowrap}
+th{background:var(--hd);position:sticky;top:0;z-index:2;font-weight:600;font-size:12px}
+th.s{writing-mode:vertical-rl;transform:rotate(180deg);height:92px;padding:6px 2px;text-align:left}
+th.hot{background:var(--ac);color:var(--sf)}
+td.c{width:30px;text-align:center;cursor:pointer;user-select:none;font-weight:700}
+td.c.hot{background:rgba(47,93,58,.1)}
+td.c.v1{color:var(--dn)}td.c.v2{color:#c0392b}td.c small{display:block;font-weight:400;font-size:10px;color:var(--mu)}
+tr.skip td{background:repeating-linear-gradient(135deg,var(--pk) 0 4px,transparent 4px 8px);opacity:.75}
+tr.x2 td{background:var(--bl)}
+td.nop{background:var(--gr)}td.spa{background:var(--bl)}
+[hidden]{display:none!important}
+td.mk{cursor:pointer}tr td.mr{background:var(--pk)}tr td.mk2{background:#2b2b2b;color:#fff}tr td.mb{background:var(--bl)}
+.cr{background:var(--pk)}.ck{background:#2b2b2b;color:#fff}.cb{background:var(--bl)}
+#bulk{padding:6px;border:1px dashed var(--ac);border-radius:6px}
+tr:hover td.f{outline:1px solid var(--ac)}
+.code{cursor:pointer;font-weight:600;text-decoration:underline dotted}
+.note{color:var(--mu);font-style:italic;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.stale{background:var(--st);border-radius:3px;padding:0 4px;font-size:11px}
+.done{opacity:.5}
+dialog{border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);max-width:560px;width:92vw}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g2 label{display:flex;flex-direction:column;font-size:12px;color:var(--mu)}
+.hist{max-height:180px;overflow:auto;font-size:12px;border-top:1px solid var(--ln);margin-top:8px;padding-top:6px}
+.empty{padding:30px;text-align:center;color:var(--mu)}
+@media print{body{display:block;height:auto}header,#st{display:none}.wrap{max-height:none;overflow:visible;margin:0;border:0}@page{size:A4 landscape;margin:8mm}body{font-size:10px}table{min-width:0}}
+#cols{position:relative}#cols summary{cursor:pointer;border:1px solid var(--ln);border-radius:4px;padding:4px 8px;background:var(--sf);list-style:none}
+#cols div{position:absolute;z-index:9;background:var(--sf);border:1px solid var(--ln);padding:8px;display:flex;flex-direction:column;gap:4px;border-radius:6px;min-width:150px}
+#cl{font-size:12px;color:var(--mu)}#cl.err{color:#c0392b}
+input.rm{width:210px;background:transparent;border:1px solid transparent;padding:2px 4px}input.rm:hover,input.rm:focus{border-color:var(--ac);background:var(--sf)}
+</style><style id="hs"></style></head><body>
+<header>
+<div class="bar r1"><h1>WO Tracker</h1><span id="days"></span>
+<span class="stat"><span id="cl"></span><span id="fm"></span><span id="st"></span></span>
+<button id="undo">↶ Undo</button><button id="logb">☰ Log</button><button id="bk">Backup JSON</button><button id="rs">Restore</button><button id="af" hidden>Autosave ke file</button><button id="cb" class="on">☁ Google Sheet</button><button id="fb">📁 Backup ke folder</button>
+<input type="file" id="rf" accept=".json" hidden></div>
+<div class="bar r2">
+<input id="q" placeholder="🔍 Cari WO / kode / catatan…" size="34">
+<select id="fc"><option value="">Semua customer</option></select>
+<select id="fl"><option value="">Lokal+Export</option><option>LOKAL</option><option>EXPORT</option></select>
+<label><input type="checkbox" id="fu" checked> Belum selesai saja</label>
+<label><input type="checkbox" id="fs"> Tampilkan baris dicoret</label>
+<label class="sw" title="Sembunyikan kolom L/E dan Customer"><input type="checkbox" id="focus"><i></i>Fokus progres</label>
+<details id="cols"><summary>Kolom ▾</summary><div id="cols_l"></div></details>
+<span class="sp"></span>
+<button id="addb">＋ Tambah barang ke WO</button><button id="imp" class="on">Import dari Excel</button><button onclick="print()">🖨 Cetak</button></div>
+<div class="bar" id="bulk" hidden><b id="selN"></b>
+<button data-a="copy">Salin baris…</button><button data-a="tsv">Copy teks (untuk Excel)</button>
+<select id="b_f"><option value="all">Warnai: Customer+WO+Tanggal</option><option value="cust">Warnai: Customer</option><option value="wo">Warnai: No WO</option><option value="date">Warnai: Tanggal</option></select>
+<button data-a="c" data-c="r" class="cr">Merah</button><button data-a="c" data-c="k" class="ck">Hitam</button><button data-a="c" data-c="b" class="cb">Biru</button><button data-a="c" data-c="">Tanpa warna</button>
+<button data-a="skip">Coret / batal coret</button><button data-a="del">Hapus</button><button data-a="clr">Batal pilih</button></div>
+</header>
+<div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table><div class="empty" id="em" hidden>Tidak ada baris. Tambah barang di atas atau ubah filter.</div></div>
+
+<dialog id="dg"><form method="dialog" id="df"></form></dialog>
+<dialog id="lg"><div id="lgc"></div><p><button onclick="lg.close()">Tutup</button></p></dialog>
+<dialog id="imd"><h3 style="margin-top:0">Import dari Excel / Linoti</h3>
+<p style="color:var(--mu);margin:0 0 6px">Copy baris dari Excel (boleh beserta baris judul), lalu paste di sini. Baris yang persis sama dengan data yang sudah ada dilewati, jadi aman dipaste ulang.</p>
+<textarea id="imt" rows="10" style="width:100%;font:12px monospace" placeholder="Paste di sini (Ctrl+V)"></textarea>
+<p id="imp_s"></p><p style="display:flex;gap:6px"><button id="imp_go" class="on">Import</button><button onclick="imd.close()">Tutup</button></p></dialog>
+<datalist id="dl_cust"></datalist><datalist id="dl_fin"></datalist>
+<dialog id="ad" style="max-width:640px"><h3 style="margin-top:0">Tambah barang ke WO</h3><div class="addg">
+<label>Lokal/Export<select id="a_loc"><option>EXPORT</option><option>LOKAL</option></select></label>
+<label>Customer<input id="a_cust" list="dl_cust"></label>
+<label>No WO<input id="a_wo"></label>
+<label>Tanggal<input id="a_date" type="date"></label>
+<label>Finishing / Fabric<input id="a_fin" list="dl_fin"></label>
+<label>Kode<input id="a_code"></label>
+<label>Qty<input id="a_qty" type="number" min="0"></label>
+<label>Catatan<input id="a_note"></label></div>
+<p style="display:flex;gap:6px;align-items:center"><button id="a_go" class="on">Tambah</button><button onclick="ad.close()">Selesai</button><span id="a_msg" style="color:var(--mu)"></span></p></dialog>
+<dialog id="cpd"><div id="cpc"></div></dialog>
+<dialog id="sd"><h3 style="margin-top:0">Sambung ke Google Sheet</h3>
+<p style="color:var(--mu);margin:0 0 6px">Tempel alamat Web app dari Apps Script (berakhiran <b>/exec</b>).</p>
+<input id="s_url" style="width:100%" placeholder="https://script.google.com/macros/s/.../exec">
+<p id="s_info" style="min-height:1.4em"></p>
+<p style="display:flex;flex-wrap:wrap;gap:6px"><button id="s_save" class="on">Simpan &amp; tes</button><button id="s_up">Browser → Sheet (timpa Sheet)</button><button id="s_down">Sheet → Browser (timpa browser)</button><button onclick="sd.close()">Tutup</button></p></dialog>
+
+<script>
+const S=[['spec','Product Spec'],['photo','Photo'],['all','All (ke server)'],['croped','Croped'],['c100','Crop 100KB'],['cdim','Crop Dimention'],['cdet','Crop Detail'],['psd','PSD'],['nw','Net WG'],['gross','Gross'],['marking','Marking'],['assembling','Assembling'],['web','Upload Web']];
+const DAY={1:['spec','nw','gross'],2:['photo','all'],3:['croped','c100','cdim','cdet','psd','web'],4:['marking','assembling'],5:['photo','all']};
+const DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const KEY='wo_tracker_v1';
+let db={rows:[],log:[]},day=new Date().getDay(),fh=null,dirty=false;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.rows)db=d}catch(e){}
+function save(){dirty=true;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){status('Gagal simpan di browser, pakai Backup JSON!')}if(typeof sched=='function')sched();if(typeof fsched=='function')fsched()}
+function status(t){$('st').textContent=t}
+const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function stepsOf(r){return DAY[day]||S.map(s=>s[0])}
+function isDone(r){return S.every(([k])=>k=='spec'&&r.specAda?true:r.steps[k]>0)}
+function setStep(r,k,v,kind){const f=r.steps[k]||0;if(f===v)return;db.log.push({t:Date.now(),id:r.id,wo:r.wo,code:r.code,k,f,v});r.steps[k]=v;r.touched=Date.now();if(db.log.length>3000)db.log.splice(0,500);save();render()}
+function logInfo(r,msg){db.log.push({t:Date.now(),id:r.id,wo:r.wo,code:r.code,info:msg});r.touched=Date.now()}
+
+// header
+$('days').innerHTML=[1,2,3,4,5,0].map(d=>`<button class="day${d==new Date().getDay()?' today':''}" data-d="${d}">${d?DN[d]:'Semua'}</button>`).join(' ');
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;day=+b.dataset.d;render()};
+
+function lists(){const c=[...new Set(db.rows.map(r=>r.cust).filter(Boolean))].sort(),f=[...new Set(db.rows.map(r=>r.fin).filter(Boolean))].sort();
+$('dl_cust').innerHTML=c.map(x=>`<option value="${esc(x)}">`).join('');$('dl_fin').innerHTML=f.map(x=>`<option value="${esc(x)}">`).join('');
+const cur=$('fc').value;$('fc').innerHTML='<option value="">Semua customer</option>'+c.map(x=>`<option${x==cur?' selected':''}>${esc(x)}</option>`).join('')}
+
+function render(){
+ document.querySelectorAll('#days .day').forEach(b=>b.classList.toggle('on',+b.dataset.d===day||(!DAY[day]&&b.dataset.d==='0')));
+ const hot=DAY[day]||[],q=$('q').value.toLowerCase(),fc=$('fc').value,fl=$('fl').value,fu=$('fu').checked,fs=$('fs').checked;
+ $('th').innerHTML='<tr><th><input type="checkbox" id="sa" title="Pilih semua yang tampil"></th><th>L/E</th><th>Customer</th><th>No WO</th><th>Tanggal</th><th>Finishing / Fabric</th><th>Kode</th><th>Qty</th><th>Catatan</th>'+S.map(([k,n])=>`<th class="s${hot.includes(k)?' hot':''}">${n}</th>`).join('')+'<th>Remark</th></tr>';
+ let rows=db.rows.filter(r=>{
+  if(r.skip&&!fs)return false;
+  if(fc&&r.cust!==fc)return false;if(fl&&r.loc!==fl)return false;
+  if(q&&![r.cust,r.wo,r.code,r.note,r.fin].join(' ').toLowerCase().includes(q))return false;
+  if(fu){if(r.skip)return true;if(DAY[day]&&!hot.some(k=>!(r.steps[k]>0)&&!(k=='spec'&&r.specAda)))return false;if(!DAY[day]&&isDone(r))return false}
+  return true});
+ rows.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.created-b.created);
+ $('em').hidden=rows.length>0;
+ $('tb').innerHTML=rows.map(r=>{
+  const age=Math.floor((Date.now()-(r.touched||r.created))/864e5),stale=!isDone(r)&&!r.skip&&age>=7;
+  return `<tr data-id="${r.id}" class="${r.skip?'skip':''}${r.x2?' x2':''}${isDone(r)?' done':''}"><td><input type="checkbox" class="sel"${sel.has(r.id)?' checked':''}></td><td>${esc(r.loc)}</td><td class="mk${mc(r,'cust')}" data-m="cust" title="Klik untuk ganti warna">${esc(r.cust)}</td><td class="mk${r.noprio?' nop':''}${mc(r,'wo')}" data-m="wo" title="Klik untuk ganti warna">${esc(r.wo)}</td><td class="mk${mc(r,'date')}" data-m="date" title="Klik untuk ganti warna">${esc(r.date)}</td><td>${esc(r.fin)}</td><td><span class="code" data-e="1">${esc(r.code)}</span>${stale?` <span class="stale" title="Terakhir disentuh ${age} hari lalu">⏱ ${age} hr</span>`:''}</td><td>${esc(r.qty)}</td><td class="note" title="${esc(r.note)}">${esc(r.note)}</td>`+
+  S.map(([k])=>{const v=r.steps[k]||0,w=k=='nw'?r.nwv:k=='gross'?r.gwv:'';const sp=k=='spec'&&r.specAda;
+   return `<td class="c f${v?' v'+v:''}${hot.includes(k)?' hot':''}${sp?' spa':''}" data-k="${k}">${sp&&!v?'✓':v==1?'✓':v==2?'✕':''}${w?`<small>${esc(w)}</small>`:''}</td>`}).join('')+
+  `<td><input class="rm" value="${esc(r.remark)}" placeholder="tulis remark…"></td></tr>`}).join('');
+ lists();vis=rows;bulkUI();
+}
+$('tb').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const r=db.rows.find(x=>x.id==tr.dataset.id);
+ if(e.target.dataset.e){edit(r);return}
+ if(e.target.classList.contains('sel')){e.target.checked?sel.add(r.id):sel.delete(r.id);bulkUI();return}
+ const mk=e.target.closest('td.mk');if(mk){cyc(r,mk.dataset.m);return}
+ const td=e.target.closest('td.c');if(td){const k=td.dataset.k,v=r.steps[k]||0;setStep(r,k,(v+1)%3)}};
+['q','fc','fl','fu','fs'].forEach(i=>$(i).addEventListener('input',render));
+$('tb').onchange=e=>{if(!e.target.classList.contains('rm'))return;const r=db.rows.find(x=>x.id==e.target.closest('tr').dataset.id);if(!r)return;
+ r.remark=e.target.value.trim();logInfo(r,'Remark: '+(r.remark||'(dikosongkan)'));save()};
+
+// add
+$('addb').onclick=()=>{$('a_msg').textContent='';ad.showModal();$('a_wo').focus()};
+$('a_date').valueAsDate=new Date();
+$('a_go').onclick=()=>{const code=$('a_code').value.trim(),wo=$('a_wo').value.trim();
+ if(!code||!wo){$('a_msg').textContent='Isi No WO dan Kode dulu.';return}
+ const r={id:uid(),loc:$('a_loc').value,cust:$('a_cust').value.trim(),wo,date:$('a_date').value,fin:$('a_fin').value.trim(),code,qty:$('a_qty').value,note:$('a_note').value.trim(),steps:{},created:Date.now(),touched:Date.now()};
+ db.rows.push(r);logInfo(r,'Ditambahkan');save();['a_code','a_qty','a_note','a_fin'].forEach(i=>$(i).value='');render();$('a_msg').textContent='✓ '+code+' ditambahkan';$('a_code').focus()};
+
+// edit dialog
+function edit(r){const hist=db.log.filter(l=>l.id==r.id).slice(-30).reverse().map(histLine).join('<br>')||'Belum ada riwayat.';
+ $('df').innerHTML=`<h3 style="margin-top:0">${esc(r.code)} · ${esc(r.wo)}</h3><div class="g2">
+ <label>Lokal/Export<select name="loc"><option${r.loc=='EXPORT'?' selected':''}>EXPORT</option><option${r.loc=='LOKAL'?' selected':''}>LOKAL</option></select></label>
+ <label>Customer<input name="cust" list="dl_cust" value="${esc(r.cust)}"></label>
+ <label>No WO<input name="wo" value="${esc(r.wo)}"></label><label>Tanggal<input type="date" name="date" value="${esc(r.date)}"></label>
+ <label>Finishing / Fabric<input name="fin" list="dl_fin" value="${esc(r.fin)}"></label><label>Kode<input name="code" value="${esc(r.code)}"></label>
+ <label>Qty<input name="qty" value="${esc(r.qty)}"></label><label>Catatan<input name="note" value="${esc(r.note)}"></label>
+ <label>Net WG mentah (kg)<input name="nwv" value="${esc(r.nwv)}"></label><label>Gross WG sudah box (kg)<input name="gwv" value="${esc(r.gwv)}"></label></div>
+ <p><label><input type="checkbox" name="skip"${r.skip?' checked':''}> Tidak perlu dikerjakan (dicoret)</label><br>
+ <label><input type="checkbox" name="x2"${r.x2?' checked':''}> Sudah cross-check 2x (biru)</label><br>
+ <label><input type="checkbox" name="noprio"${r.noprio?' checked':''}> Bukan order prioritas (hijau)</label><br>
+ <label><input type="checkbox" name="specAda"${r.specAda?' checked':''}> File Product Spec sudah ada</label></p>
+ <div class="hist">${hist}</div>
+ <p style="display:flex;gap:6px"><button value="save" class="on">Simpan</button><button value="cancel">Batal</button><button value="del" style="margin-left:auto;color:#c0392b">Hapus baris</button></p>`;
+ $('dg').returnValue='';$('dg').onclose=()=>{const v=$('dg').returnValue,f=new FormData($('df'));
+  if(v=='save'){['loc','cust','wo','date','fin','code','qty','note','nwv','gwv'].forEach(k=>r[k]=(f.get(k)||'').trim());['skip','x2','noprio','specAda'].forEach(k=>r[k]=f.has(k));logInfo(r,'Info diubah');save();render()}
+  if(v=='del'&&confirm('Hapus baris ini? Riwayatnya tetap ada di log.')){db.rows=db.rows.filter(x=>x!==r);db.log.push({t:Date.now(),id:r.id,wo:r.wo,code:r.code,info:'Dihapus',row:r});save();render()}};
+ $('dg').showModal()}
+const histLine=l=>`${fmt(l.t)} — ${l.info?esc(l.info):`${esc(S.find(s=>s[0]==l.k)[1])}: ${'–✓✕'[l.f]} → ${'–✓✕'[l.v]}`}`;
+
+// undo & log
+$('undo').onclick=()=>{for(let i=db.log.length-1;i>=0;i--){const l=db.log[i];if(l.k){const r=db.rows.find(x=>x.id==l.id);db.log.splice(i,1);if(r){r.steps[l.k]=l.f;status(`Undo: ${l.code} ${l.k}`)}save();render();return}}status('Tidak ada yang bisa di-undo.')};
+$('logb').onclick=()=>{$('lgc').innerHTML='<h3 style="margin-top:0">Log perubahan (200 terakhir)</h3><div class="hist" style="max-height:60vh;border:0">'+(db.log.slice(-200).reverse().map(l=>`${histLine(l)} · <b>${esc(l.code)}</b> ${esc(l.wo)}`).join('<br>')||'Kosong.')+'</div>';lg.showModal()};
+
+// backup
+const blob=()=>JSON.stringify({v:1,saved:Date.now(),...db});
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([blob()],{type:'application/json'}));a.download='wo-tracker-'+new Date().toISOString().slice(0,10)+'.json';a.click();status('Backup diunduh')};
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.rows)throw 0;if(confirm('Timpa data sekarang dengan file ini?')){db={rows:d.rows,log:d.log||[]};save();render()}}catch(x){status('File backup tidak valid.')}e.target.value=''};
+$('af').onclick=async()=>{if(!window.showSaveFilePicker){status('Browser ini tidak mendukung autosave file. Pakai Chrome/Edge, atau Backup JSON manual.');return}
+ try{fh=await showSaveFilePicker({suggestedName:'wo-tracker-data.json',types:[{accept:{'application/json':['.json']}}]});await writeFile();$('af').classList.add('on')}catch(e){}};
+async function writeFile(){if(!fh)return;const w=await fh.createWritable();await w.write(blob());await w.close();dirty=false;status('Tersimpan ke file '+new Date().toLocaleTimeString('id-ID'))}
+setInterval(()=>{if(fh&&dirty)writeFile().catch(()=>status('Autosave file gagal'))},120000);
+addEventListener('beforeunload',e=>{if(url&&hasPending()){e.preventDefault()}});
+
+// ---- warna, pilih baris, salin, import ----
+var vis=[];const sel=new Set();
+const mc=(r,f)=>({r:' mr',k:' mk2',b:' mb'}[(r.cl||{})[f]]||'');
+const CY={'':'r',r:'k',k:'b',b:''};
+function cyc(r,f){r.cl=r.cl||{};r.cl[f]=CY[r.cl[f]||''];db.log.push({t:Date.now(),id:r.id,wo:r.wo,code:r.code,info:'Warna '+f+': '+(r.cl[f]||'tanpa')});save();render()}
+const selRows=()=>db.rows.filter(r=>sel.has(r.id));
+function bulkUI(){const b=$('bulk');if(!b)return;b.hidden=!sel.size;$('selN').textContent=sel.size+' baris dipilih'}
+$('th').onclick=e=>{if(e.target.id=='sa'){vis.forEach(r=>e.target.checked?sel.add(r.id):sel.delete(r.id));render()}};
+$('bulk').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,rs=selRows();
+ if(a=='c'){const f=$('b_f').value;rs.forEach(r=>{r.cl=r.cl||{};(f=='all'?['cust','wo','date']:[f]).forEach(k=>r.cl[k]=b.dataset.c)});save();render()}
+ else if(a=='skip'){const on=!rs.every(r=>r.skip);rs.forEach(r=>{r.skip=on;logInfo(r,on?'Dicoret':'Batal coret')});save();render()}
+ else if(a=='del'){if(confirm('Hapus '+rs.length+' baris? Riwayatnya tetap ada di log.')){rs.forEach(r=>db.log.push({t:Date.now(),id:r.id,wo:r.wo,code:r.code,info:'Dihapus (massal)',row:r}));db.rows=db.rows.filter(r=>!sel.has(r.id));sel.clear();save();render()}}
+ else if(a=='clr'){sel.clear();render()}
+ else if(a=='tsv'){const t=rs.map(r=>[r.loc,r.cust,r.wo,r.date,r.fin,r.code,r.qty].join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t)}catch(x){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove()}status(rs.length+' baris disalin ke clipboard')}
+ else if(a=='copy')copyDlg(rs)};
+function copyDlg(rs){$('cpc').innerHTML=`<h3 style="margin-top:0">Salin ${rs.length} baris jadi baris baru</h3><div class="g2">
+ <label>No WO baru<input id="c_wo" placeholder="kosong = sama"></label><label>Tanggal baru<input type="date" id="c_date"></label>
+ <label>Customer baru<input id="c_cust" list="dl_cust" placeholder="kosong = sama"></label>
+ <label>Lokal/Export<select id="c_loc"><option value="">sama</option><option>EXPORT</option><option>LOKAL</option></select></label></div>
+ <p><label><input type="checkbox" id="c_keep"> Bawa status proses dan berat</label><br><label><input type="checkbox" id="c_cl" checked> Bawa warna</label></p>
+ <p style="display:flex;gap:6px"><button class="on" id="c_go">Salin</button><button onclick="cpd.close()">Batal</button></p>`;
+ $('c_date').valueAsDate=new Date();
+ $('c_go').onclick=()=>{const wo=$('c_wo').value.trim(),cu=$('c_cust').value.trim(),lo=$('c_loc').value,dt=$('c_date').value,keep=$('c_keep').checked,cl=$('c_cl').checked;sel.clear();
+  rs.forEach((r,i)=>{const n={...r,id:uid(),wo:wo||r.wo,cust:cu||r.cust,loc:lo||r.loc,date:dt||r.date,steps:keep?{...r.steps}:{},nwv:keep?r.nwv:'',gwv:keep?r.gwv:'',cl:cl?{...(r.cl||{})}:{},skip:false,x2:false,created:Date.now()+i,touched:Date.now()};
+   db.rows.push(n);sel.add(n.id);logInfo(n,'Disalin dari '+r.wo)});
+  save();cpd.close();render();status(rs.length+' baris disalin (sudah terpilih, bisa langsung diwarnai)')};
+ cpd.showModal()}
+
+function parseTSV(t){const out=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+ else if(ch=='"'&&c==='')q=true;else if(ch=='\t'){row.push(c);c=''}
+ else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(c);out.push(row);row=[];c=''}else c+=ch}
+ row.push(c);out.push(row);return out}
+function normDate(s){s=s.trim();const m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:s}
+const rkey=r=>[r.loc,r.cust,r.wo,r.date,r.fin,r.code,String(r.qty)].join('|').toLowerCase();
+function readImport(){const rows=parseTSV($('imt').value).filter(a=>/^(LOKAL|EXPORT)$/i.test((a[0]||'').trim())&&(a[1]||'').trim().toUpperCase()!='CUSTOMER'&&a.slice(1,7).some(x=>(x||'').trim()));
+ const cnt={};db.rows.forEach(r=>{const k=rkey(r);cnt[k]=(cnt[k]||0)+1});const add=[],skip=[];
+ rows.forEach(a=>{const r={loc:a[0].trim().toUpperCase(),cust:(a[1]||'').trim(),wo:(a[2]||'').trim(),date:normDate(a[3]||''),fin:(a[4]||'').trim(),code:(a[5]||'').trim(),qty:(a[6]||'').trim()};const k=rkey(r);if(cnt[k]>0){cnt[k]--;skip.push(r)}else add.push(r)});
+ return{add,skip}}
+$('imp').onclick=()=>{$('imt').value='';$('imp_s').textContent='';imd.showModal()};
+$('imt').oninput=()=>{const{add,skip}=readImport();$('imp_s').textContent=`${add.length} baris baru, ${skip.length} sudah ada (dilewati).`};
+$('imp_go').onclick=()=>{const{add}=readImport();if(!add.length){$('imp_s').textContent='Tidak ada baris baru untuk diimport.';return}
+ add.forEach((r,i)=>{const n={...r,id:uid(),note:'',steps:{},created:Date.now()+i,touched:Date.now()};db.rows.push(n);logInfo(n,'Diimport dari Excel')});
+ save();imd.close();render();status(add.length+' baris diimport')};
+const SEED=[];
+try{if(!db.rows.length&&!localStorage.getItem(KEY)){const n=Date.now();db.rows=SEED.map((r,i)=>({...r,id:uid(),created:n+i,touched:n}));save()}}catch(e){}
+// ---- Sembunyikan kolom ----
+var HC=[['le','L/E',2],['cu','Customer',3],['wo','No WO',4],['dt','Tanggal',5],['fi','Finishing',6],['qt','Qty',8],['nt','Catatan',9],['rm','Remark',23]];
+var hid=new Set();try{hid=new Set(JSON.parse(localStorage.getItem('wo_hide')||'[]'))}catch(e){}
+function applyHide(){let c='';HC.forEach(([k,,n])=>{if(hid.has(k))c+=`table th:nth-child(${n}),table td:nth-child(${n}){display:none}`});
+ $('hs').textContent=c;try{localStorage.setItem('wo_hide',JSON.stringify([...hid]))}catch(e){}
+ $('cols_l').innerHTML=HC.map(([k,n])=>`<label><input type="checkbox" data-k="${k}"${hid.has(k)?'':' checked'}> ${n}</label>`).join('');
+ $('focus').checked=hid.has('le')&&hid.has('cu')}
+$('cols_l').onchange=e=>{const k=e.target.dataset.k;if(!k)return;e.target.checked?hid.delete(k):hid.add(k);applyHide()};
+$('focus').onchange=e=>{['le','cu'].forEach(k=>e.target.checked?hid.add(k):hid.delete(k));applyHide()};
+
+// ---- Sinkron Google Sheet ----
+var KU='wo_tracker_url',KS='wo_synced',KL='wo_logt';
+var url=localStorage.getItem(KU)||'',synced={},logT=+localStorage.getItem(KL)||0,busy=false,tmr=null,retry=null;
+try{synced=JSON.parse(localStorage.getItem(KS)||'{}')}catch(e){}
+const hh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h};
+const hms=()=>new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+function cloud(t,c){const e=$('cl');if(e){e.textContent=t;e.className=c||''}}
+function persist(){try{localStorage.setItem(KS,JSON.stringify(synced));localStorage.setItem(KL,String(logT))}catch(e){}}
+function diff(){const cur={},ch=[];db.rows.forEach(r=>{cur[r.id]=1;if(synced[r.id]!==hh(JSON.stringify(r)))ch.push(r)});
+ return{ch,del:Object.keys(synced).filter(i=>!cur[i]),lg:db.log.filter(l=>l.t>logT)}}
+function hasPending(){const d=diff();return !!(d.ch.length||d.del.length||d.lg.length)}
+function sched(){if(!url)return;cloud('☁ Menunggu simpan…');clearTimeout(tmr);tmr=setTimeout(()=>push(),1500)}
+async function push(replace){
+ if(!url||busy)return false;
+ if(!navigator.onLine){cloud('⚠ Menunggu internet — data aman di browser','err');return false}
+ const d=diff();
+ if(!replace&&!d.ch.length&&!d.del.length&&!d.lg.length){cloud('☁ Tersimpan '+hms());return true}
+ const rows=replace?db.rows.slice():d.ch,snap=rows.map(r=>[r.id,hh(JSON.stringify(r))]),lg=d.lg;
+ busy=true;cloud('☁ Menyimpan…');
+ try{const res=await fetch(url,{method:'POST',body:JSON.stringify({rows,deleted:replace?[]:d.del,replace:!!replace,log:lg.map(l=>({t:l.t,id:l.id,wo:l.wo,code:l.code,k:l.k,f:l.f,v:l.v,info:l.info}))})});
+  const j=await res.json();if(!j.ok)throw new Error(j.error||'ditolak');
+  if(replace)synced={};d.del.forEach(i=>delete synced[i]);snap.forEach(([i,h])=>synced[i]=h);
+  if(lg.length)logT=lg.reduce((m,l)=>Math.max(m,l.t),logT);
+  persist();busy=false;cloud('☁ Tersimpan '+hms());if(hasPending())sched();return true}
+ catch(e){busy=false;cloud('⚠ Gagal simpan, dicoba lagi otomatis','err');clearTimeout(retry);retry=setTimeout(()=>push(),30000);console.error(e);return false}}
+async function pull(){const r=await fetch(url+(url.includes('?')?'&':'?')+'action=load');const j=await r.json();if(!j.ok)throw new Error(j.error||'ditolak');return j}
+function applyPull(j){db.rows=j.rows||[];db.log=j.log||[];synced={};db.rows.forEach(r=>synced[r.id]=hh(JSON.stringify(r)));
+ logT=db.log.reduce((m,l)=>Math.max(m,l.t||0),0);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}persist();sel.clear();render();fsched()}
+async function initSync(){
+ if(!url){cloud('☁ Belum tersambung ke Google Sheet');return}
+ cloud('☁ Menyambung…');
+ if(!(await push()))return;
+ try{applyPull(await pull());cloud('☁ Tersambung · '+db.rows.length+' baris · '+hms())}
+ catch(e){cloud('⚠ Gagal memuat dari Sheet, memakai data di browser','err')}}
+addEventListener('online',()=>{if(url)push()});
+$('cb').onclick=()=>{$('s_url').value=url;$('s_info').textContent='';sd.showModal()};
+$('s_save').onclick=async()=>{const u=$('s_url').value.trim(),inf=$('s_info');
+ if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){inf.textContent='Alamat harus berupa URL Web app yang berakhiran /exec';return}
+ inf.textContent='Menguji koneksi…';
+ try{const r=await fetch(u+'?action=ping'),j=await r.json();if(!j.ok)throw new Error(j.error||'ditolak');
+  if(j.rows>0&&!confirm('Sheet sudah berisi '+j.rows+' baris. Data di browser ini akan DIGANTI dengan data dari Sheet. Lanjut?'))return;
+  url=u;localStorage.setItem(KU,u);synced={};logT=0;persist();
+  if(j.rows>0){applyPull(await pull());inf.textContent='Tersambung. '+db.rows.length+' baris dimuat dari Sheet.'}
+  else{inf.textContent='Tersambung. Mengirim '+db.rows.length+' baris ke Sheet…';const ok=await push(true);inf.textContent=ok?'Selesai. '+db.rows.length+' baris tersimpan di Sheet.':'Gagal mengirim, coba lagi.'}
+  cloud('☁ Tersambung · '+hms())}
+ catch(e){inf.textContent='Gagal tersambung: pastikan Deploy diatur "Anyone" dan URL benar. ('+e.message+')'}};
+$('s_up').onclick=async()=>{if(!url){$('s_info').textContent='Simpan URL dulu.';return}
+ if(!confirm('Isi Sheet akan diganti dengan data di browser ini ('+db.rows.length+' baris). Lanjut?'))return;
+ $('s_info').textContent='Mengirim…';busy=false;const ok=await push(true);$('s_info').textContent=ok?'Selesai.':'Gagal.'};
+$('s_down').onclick=async()=>{if(!url){$('s_info').textContent='Simpan URL dulu.';return}
+ if(!confirm('Data di browser ini akan diganti dengan data dari Sheet. Lanjut?'))return;
+ try{applyPull(await pull());$('s_info').textContent='Selesai. '+db.rows.length+' baris dimuat.';cloud('☁ Tersambung · '+hms())}catch(e){$('s_info').textContent='Gagal memuat: '+e.message}};
+// ---- Backup otomatis ke folder di PC ----
+var dh=null,fto=null;
+function fmsg(t,c){const e=$('fm');if(e){e.textContent=t;e.style.color=c?'#c0392b':''}}
+function idb(){return new Promise((ok,no)=>{const q=indexedDB.open('wo_tracker',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function idbGet(k){const d=await idb();return new Promise((ok,no)=>{const r=d.transaction('k').objectStore('k').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbSet(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
+function fsched(){if(!dh)return;clearTimeout(fto);fto=setTimeout(fwrite,3000)}
+async function fwrite(){if(!dh)return;
+ try{if((await dh.queryPermission({mode:'readwrite'}))!=='granted'){fmsg('📁 Klik tombol untuk mengizinkan folder','err');return}
+  const txt=JSON.stringify({v:1,saved:Date.now(),rows:db.rows,log:db.log});
+  const put=async n=>{const f=await dh.getFileHandle(n,{create:true}),w=await f.createWritable();await w.write(txt);await w.close()};
+  await put('wo-tracker-data.json');
+  await put('wo-tracker-'+new Date().toLocaleDateString('sv-SE')+'.json');
+  const names=[];for await(const [n] of dh.entries())if(/^wo-tracker-\d{4}-\d{2}-\d{2}\.json$/.test(n))names.push(n);
+  names.sort();while(names.length>14)await dh.removeEntry(names.shift());
+  fmsg('📁 Backup '+hms())}
+ catch(e){fmsg('📁 Gagal menulis ke folder','err');console.error(e)}}
+$('fb').onclick=async()=>{
+ if(!window.showDirectoryPicker){alert('Akses folder belum aktif di browser ini.\n\nBrave: buka brave://flags/#file-system-access-api, pilih Enabled, lalu Relaunch.\nFirefox/Safari tidak mendukung fitur ini (Google Sheet dan penyimpanan browser tetap jalan).');return}
+ try{
+  if(dh&&confirm('Folder backup sudah diatur. OK = izinkan dan simpan sekarang. Batal = pilih folder lain.')){
+   if((await dh.queryPermission({mode:'readwrite'}))!=='granted'&&(await dh.requestPermission({mode:'readwrite'}))!=='granted')return;
+   await fwrite();return}
+  dh=await showDirectoryPicker({id:'wotracker',mode:'readwrite'});await idbSet('dir',dh);await fwrite()}
+ catch(e){if(e.name!=='AbortError')fmsg('📁 Gagal: '+e.message,'err')}};
+idbGet('dir').then(async h=>{if(!h)return;dh=h;
+ if((await dh.queryPermission({mode:'readwrite'}))==='granted')fwrite();else fmsg('📁 Klik "Backup ke folder" untuk mengizinkan','err')}).catch(()=>{});
+render();applyHide();initSync();
+</script></body></html>
